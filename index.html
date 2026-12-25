@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JARVIS</title>
+<link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#030b15">
+</head>
+<body>
+<main class="container">
+<header>
+<span>STARK INDUSTRIES</span>
+<h1>J.A.R.V.I.S.</h1>
+<p>JUST A RATHER VERY INTELLIGENT SYSTEM</p>
+</header>
+
+<section class="core">
+<div class="circle">
+<div class="inner-circle">J</div>
+</div>
+<p id="status">SISTEMA EN ESPERA</p>
+</section>
+
+<section class="conversation">
+<p id="response">Buenos días. JARVIS está preparado.</p>
+</section>
+
+<button id="startButton">INICIAR JARVIS</button>
+
+<footer>PERSONAL AI SYSTEM - VERSION 0.1</footer>
+</main>
+<script src="script.js"></script>
+  <script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js");
+  });
+}
+  </script>
+</body>
+</html>
