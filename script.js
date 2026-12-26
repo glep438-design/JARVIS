@@ -43,12 +43,11 @@ function speak(message) {
   speech.lang = "es-CL";
   speech.rate = 0.95;
   speech.pitch = 0.9;
-
-  speech.onend = () => {
-    if (active) {
-      setTimeout(startListening, 700);
-    }
-  };
+speech.onend = () => {
+  if (active) {
+    setTimeout(startListening, 700);
+  }
+};
 
   window.speechSynthesis.speak(speech);
 }
