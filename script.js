@@ -1,8 +1,7 @@
-
 const button = document.getElementById("startButton");
 const status = document.getElementById("status");
 const response = document.getElementById("response");
-const core = document.querySelector(".circle");
+
 const SpeechRecognition =
   window.SpeechRecognition ||
   window.webkitSpeechRecognition;
@@ -17,7 +16,20 @@ if (recognition) {
   recognition.interimResults = false;
 }
 
+let active = false;
 let listening = false;
+
+function startListening() {
+  if (!active || !recognition || listening) return;
+  if (window.speechSynthesis.speaking) return;
+
+  try {
+    recognition.start();
+    listening = true;
+  } catch (error) {
+    listening = false;
+  }
+}
 
 function speak(message) {
   if (!("speechSynthesis" in window)) {
@@ -32,6 +44,12 @@ function speak(message) {
   speech.rate = 0.95;
   speech.pitch = 0.9;
 
+  speech.onend = () => {
+    if (active) {
+      setTimeout(startListening, 700);
+    }
+  };
+
   window.speechSynthesis.speak(speech);
 }
 
@@ -41,58 +59,73 @@ function reply(message) {
 }
 
 button.addEventListener("click", () => {
-  if (listening) return;
-
-  reply("A sus órdenes. ¿En qué puedo ayudarle?");
+  if (active) return;
 
   if (!recognition) {
     status.textContent = "RECONOCIMIENTO NO DISPONIBLE";
     return;
   }
 
-  listening = true;
+  active = true;
+  button.textContent = "JARVIS ACTIVO";
   status.textContent = "INICIANDO SISTEMA...";
-  button.textContent = "ESCUCHANDO...";
 
-  setTimeout(() => {
-    try {
-      recognition.start();
-    } catch (error) {
-      listening = false;
-      status.textContent = "SISTEMA EN ESPERA";
-      button.textContent = "INICIAR JARVIS";
-    }
-  }, 1800);
+  reply("A sus órdenes. Diga JARVIS cuando me necesite.");
 });
 
 if (recognition) {
   recognition.onstart = () => {
-    status.textContent = "ESCUCHANDO...";
+    listening = true;
+    status.textContent = "EN ESPERA DE JARVIS...";
   };
 
   recognition.onresult = (event) => {
     const command =
-      event.results[0][0].transcript.toLowerCase();
+      event.results[0][0].transcript.toLowerCase().trim();
 
+    listening = false;
     response.textContent = "Tú: " + command;
-    processCommand(command);
+
+    if (!command.includes("jarvis")) {
+      return;
+    }
+
+    const question = command
+      .replace(/jarvis/gi, "")
+      .trim();
+
+    if (question === "") {
+      reply("Lo escucho, señor.");
+    } else {
+      processCommand(question);
+    }
   };
 
-  recognition.onerror = () => {
-    status.textContent = "ERROR DE RECONOCIMIENTO";
+  recognition.onerror = (event) => {
+    listening = false;
+
+    if (event.error === "not-allowed") {
+      active = false;
+      status.textContent = "PERMISO DE MICRÓFONO DENEGADO";
+      button.textContent = "INICIAR JARVIS";
+    }
   };
 
   recognition.onend = () => {
     listening = false;
-    status.textContent = "SISTEMA EN ESPERA";
-    button.textContent = "INICIAR JARVIS";
+
+    if (active && !window.speechSynthesis.speaking) {
+      setTimeout(startListening, 700);
+    }
   };
 }
 
 function processCommand(command) {
   if (command.includes("me pica el poto")) {
-  reply("No tengo manos, señor, pero puedo sugerirle que se rasque.");
+    reply("No tengo manos, señor, pero puedo sugerirle que se rasque.");
+    return;
   }
+
   if (command.includes("hola")) {
     reply("Buenos días. ¿Cómo puedo ayudarle?");
   } else if (command.includes("cómo estás")) {
@@ -107,7 +140,10 @@ function processCommand(command) {
 
     reply("Actualmente son las " + time);
   } else if (command.includes("adiós")) {
+    active = false;
     reply("Hasta pronto. Quedo a su disposición.");
+    button.textContent = "INICIAR JARVIS";
+    status.textContent = "SISTEMA EN ESPERA";
   } else {
     reply("No tengo una respuesta para esa solicitud todavía.");
   }
